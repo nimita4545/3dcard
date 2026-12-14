@@ -1,474 +1,432 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Flower Album · 15 Cards · < > Navigation</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Flower Album · 15 Cards · Left & Right Pages</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: radial-gradient(circle at 50% 30%, #1e2f1e, #0a120a);
+      background: radial-gradient(circle at 50% 30%, #1f301f, #091109);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
-      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
-      padding: 1rem;
-      overflow: hidden;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      padding: 1.5rem;
+      overflow-x: hidden;
     }
 
+    /* 3D Album Wrapper */
     .album-scene {
-      perspective: 1800px;
+      perspective: 2000px;
       perspective-origin: 50% 45%;
       width: 100%;
       max-width: 1100px;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
       align-items: center;
-      gap: 1.2rem;
+      gap: 2.5rem;
+      transform-style: preserve-3d;
     }
 
-    .book-stage {
+    /* ── Each Page Card (Left & Right) ── */
+    .page-card {
       position: relative;
-      width: 100%;
+      width: 320px;
       height: 440px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transform-style: preserve-3d;
-    }
-
-    /* LEFT slot – ALWAYS on the left */
-    .card-slot.left {
-      position: absolute;
-      width: 280px;
-      height: 380px;
-      transform-style: preserve-3d;
-      transform: rotateY(10deg) rotateX(2deg) translateZ(30px) translateX(-130px);
-      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
-                  opacity 0.4s ease;
-      z-index: 10;
-      will-change: transform;
-    }
-
-    /* RIGHT slot – ALWAYS on the right */
-    .card-slot.right {
-      position: absolute;
-      width: 280px;
-      height: 380px;
-      transform-style: preserve-3d;
-      transform: rotateY(-10deg) rotateX(2deg) translateZ(30px) translateX(130px);
-      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
-                  opacity 0.4s ease;
-      z-index: 10;
-      will-change: transform;
-    }
-
-    /* ── Slide OUT animations (card leaves its side) ── */
-    .card-slot.left.slide-out {
-      transform: rotateY(45deg) rotateX(6deg) translateZ(-80px) translateX(-320px);
-      opacity: 0;
-      z-index: 5;
-    }
-    .card-slot.right.slide-out {
-      transform: rotateY(-45deg) rotateX(6deg) translateZ(-80px) translateX(320px);
-      opacity: 0;
-      z-index: 5;
-    }
-
-    /* ── Slide IN animations (card enters from its side) ── */
-    .card-slot.left.slide-in {
-      transform: rotateY(45deg) rotateX(6deg) translateZ(-80px) translateX(-320px);
-      opacity: 0;
-    }
-    .card-slot.right.slide-in {
-      transform: rotateY(-45deg) rotateX(6deg) translateZ(-80px) translateX(320px);
-      opacity: 0;
-    }
-
-    /* the card face */
-    .flower-card {
-      width: 100%;
-      height: 100%;
       background: #fef9e7;
-      border-radius: 26px;
+      border-radius: 28px;
       box-shadow:
-        0 25px 40px -10px rgba(0, 0, 0, 0.8),
-        0 0 0 2px rgba(255, 240, 200, 0.5),
-        inset 0 2px 10px rgba(255, 255, 255, 0.8);
+        0 25px 45px -10px rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(255, 240, 200, 0.6),
+        inset 0 2px 12px rgba(255, 255, 255, 0.8);
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s;
+      padding: 1.5rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 1.2rem;
-      backface-visibility: hidden;
-      position: relative;
+      justify-content: space-between;
       overflow: hidden;
-      transform-style: preserve-3d;
     }
 
-    .flower-card::before {
+    /* Left Page 3D angle */
+    .page-card.left {
+      transform: rotateY(14deg) rotateX(3deg) translateZ(20px);
+    }
+    .page-card.left:hover {
+      transform: rotateY(8deg) rotateX(2deg) translateZ(35px);
+    }
+
+    /* Right Page 3D angle */
+    .page-card.right {
+      transform: rotateY(-14deg) rotateX(3deg) translateZ(20px);
+    }
+    .page-card.right:hover {
+      transform: rotateY(-8deg) rotateX(2deg) translateZ(35px);
+    }
+
+    /* Paper glow overlay */
+    .page-card::before {
       content: "";
       position: absolute;
       inset: 0;
       background: radial-gradient(circle at 30% 20%, rgba(255, 245, 200, 0.45), transparent 70%);
-      border-radius: 26px;
+      border-radius: 28px;
       pointer-events: none;
     }
 
-    .flower-icon {
-      font-size: 5.2rem;
-      line-height: 1;
-      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
-      transform: translateZ(30px);
-      transition: transform 0.3s;
-      margin-bottom: 0.3rem;
-    }
-
-    .flower-card:hover .flower-icon {
-      transform: translateZ(45px) scale(1.03);
-    }
-
-    .flower-name {
-      font-size: 1.6rem;
-      font-weight: 600;
-      color: #2d3e2d;
-      letter-spacing: 0.5px;
-      transform: translateZ(20px);
-      text-shadow: 0 2px 6px rgba(255, 255, 200, 0.9);
-      text-align: center;
-      margin-top: 0.2rem;
-    }
-
-    .flower-sub {
-      font-size: 0.85rem;
-      color: #5a6e5a;
-      font-style: italic;
-      transform: translateZ(14px);
-      margin-top: 10px;
-      border-top: 1px solid rgba(100, 120, 90, 0.35);
-      padding-top: 10px;
-      width: 75%;
-      text-align: center;
-    }
-
-    .card-index {
-      position: absolute;
-      top: 14px;
-      right: 18px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #8b7a5a;
-      background: rgba(255, 245, 220, 0.7);
-      padding: 4px 10px;
-      border-radius: 30px;
-      transform: translateZ(25px);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      letter-spacing: 1px;
-    }
-
-    /* shadow */
-    .card-slot::after {
+    /* Ground shadow */
+    .page-card::after {
       content: "";
       position: absolute;
-      bottom: -22px;
+      bottom: -24px;
       left: 10%;
       width: 80%;
       height: 26px;
       background: rgba(0, 0, 0, 0.55);
       filter: blur(18px);
       border-radius: 50%;
-      opacity: 0.5;
-      transform: translateZ(-20px) rotateX(90deg) translateY(30px);
-      transition: opacity 0.3s, filter 0.3s;
-    }
-
-    .card-slot:hover::after {
-      opacity: 0.35;
-      filter: blur(22px);
-    }
-
-    /* spine */
-    .album-spine {
-      position: absolute;
-      width: 5px;
-      height: 380px;
-      background: linear-gradient(to right, #a58e5e, #e2ca94, #a58e5e);
-      border-radius: 6px;
-      box-shadow: 0 0 20px #d4b47c;
-      transform: translateZ(-10px);
+      transform: translateZ(-25px) rotateX(90deg) translateY(32px);
       opacity: 0.55;
-      z-index: 2;
-    }
-
-    /* controls */
-    .controls {
-      display: flex;
-      gap: 1.5rem;
-      align-items: center;
-      justify-content: center;
-      margin-top: 0.8rem;
-      z-index: 30;
-    }
-
-    .btn {
-      background: #2e3f2e;
-      border: none;
-      color: #f3e9ce;
-      font-size: 1.6rem;
-      font-weight: 700;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      cursor: pointer;
-      box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.7),
-                  inset 0 1px 4px rgba(255, 255, 220, 0.3);
-      transition: all 0.25s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(220, 200, 140, 0.4);
-      transform: translateZ(10px);
-      line-height: 1;
-    }
-
-    .btn:hover {
-      background: #3f543f;
-      transform: translateZ(20px) scale(1.05);
-      box-shadow: 0 14px 22px -6px black;
-    }
-
-    .btn:active {
-      transform: translateZ(5px) scale(0.95);
-    }
-
-    .btn:disabled {
-      opacity: 0.3;
       pointer-events: none;
-      filter: grayscale(0.6);
     }
 
-    .page-indicator {
-      color: #dacba4;
-      font-size: 1.1rem;
-      font-weight: 500;
-      letter-spacing: 2px;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 0.6rem 1.6rem;
-      border-radius: 40px;
-      border: 1px solid rgba(200, 180, 120, 0.3);
-      backdrop-filter: blur(4px);
-      font-variant-numeric: tabular-nums;
-      min-width: 130px;
+    /* ── Card Header / Index ── */
+    .card-index {
+      align-self: flex-end;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #8b7a5a;
+      background: rgba(255, 245, 220, 0.8);
+      padding: 5px 14px;
+      border-radius: 30px;
+      transform: translateZ(25px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    /* ── Flower Visual ── */
+    .flower-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(30px);
+      transition: transform 0.4s ease, opacity 0.3s ease;
+      flex: 1;
+    }
+
+    /* Slide animation when changing photo */
+    .flower-display.slide-left {
+      transform: translateZ(30px) translateX(-60px);
+      opacity: 0;
+    }
+    .flower-display.slide-right {
+      transform: translateZ(30px) translateX(60px);
+      opacity: 0;
+    }
+
+    .flower-icon {
+      font-size: 6.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.25));
+      margin-bottom: 0.6rem;
+    }
+
+    .flower-name {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2d3e2d;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(255, 255, 200, 0.9);
+    }
+
+    .flower-sub {
+      font-size: 0.9rem;
+      color: #5a6e5a;
+      font-style: italic;
+      margin-top: 8px;
+      border-top: 1px solid rgba(100, 120, 90, 0.35);
+      padding-top: 8px;
+      width: 85%;
       text-align: center;
     }
 
-    /* Responsive */
-    @media (max-width: 850px) {
-      .card-slot { width: 220px; height: 310px; }
-      .card-slot.left  { transform: rotateY(8deg) rotateX(2deg) translateZ(20px) translateX(-90px); }
-      .card-slot.right { transform: rotateY(-8deg) rotateX(2deg) translateZ(20px) translateX(90px); }
-      .card-slot.left.slide-out  { transform: rotateY(35deg) translateZ(-50px) translateX(-240px); opacity: 0; }
-      .card-slot.right.slide-out { transform: rotateY(-35deg) translateZ(-50px) translateX(240px); opacity: 0; }
-      .card-slot.left.slide-in   { transform: rotateY(35deg) translateZ(-50px) translateX(-240px); opacity: 0; }
-      .card-slot.right.slide-in  { transform: rotateY(-35deg) translateZ(-50px) translateX(240px); opacity: 0; }
+    /* ── Embedded < and > Arrow Buttons inside Cards ── */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%) translateZ(35px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(180, 160, 110, 0.5);
+      background: rgba(46, 63, 46, 0.88);
+      color: #f3e9ce;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s, background 0.2s;
+      z-index: 20;
+    }
+
+    .nav-arrow:hover {
+      background: #3f543f;
+      transform: translateY(-50%) translateZ(45px) scale(1.1);
+    }
+    .nav-arrow:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    /* Left & Right arrow positions inside each card (matches sketch) */
+    .nav-arrow.prev {
+      left: 14px;
+    }
+    .nav-arrow.next {
+      right: 14px;
+    }
+
+    /* ── Center Mini Preview Box (Between Left & Right) ── */
+    .center-preview {
+      position: relative;
+      width: 170px;
+      height: 190px;
+      background: #fef9e7;
+      border-radius: 20px;
+      box-shadow:
+        0 18px 30px -8px rgba(0, 0, 0, 0.75),
+        0 0 0 2px rgba(255, 240, 200, 0.55);
+      transform: translateZ(0px) rotateY(0deg) scale(0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem;
+      transition: transform 0.4s;
+    }
+
+    .center-preview:hover {
+      transform: translateZ(15px) scale(1);
+    }
+
+    .preview-icon {
+      font-size: 3.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.2));
+    }
+
+    .preview-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #2d3e2d;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Vertical ^ and v buttons beside the center preview (as drawn) */
+    .vertical-nav {
+      position: absolute;
+      left: -46px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .v-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(180, 160, 110, 0.5);
+      background: rgba(46, 63, 46, 0.88);
+      color: #f3e9ce;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.4);
+      transition: all 0.2s;
+    }
+
+    .v-btn:hover {
+      background: #3f543f;
+      transform: scale(1.1);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .album-scene { gap: 1.2rem; }
+      .page-card { width: 250px; height: 360px; }
+      .flower-icon { font-size: 5rem; }
+      .flower-name { font-size: 1.4rem; }
+      .center-preview { width: 130px; height: 150px; }
+      .preview-icon { font-size: 2.4rem; }
+      .vertical-nav { left: -40px; }
+    }
+
+    @media (max-width: 680px) {
+      .album-scene {
+        flex-wrap: wrap;
+        gap: 1.5rem;
+      }
+      .center-preview {
+        order: -1;
+        width: 140px;
+        height: 110px;
+        flex-direction: row;
+        gap: 8px;
+      }
+      .vertical-nav {
+        position: static;
+        flex-direction: row;
+        transform: none;
+      }
+      .page-card { width: 220px; height: 310px; }
       .flower-icon { font-size: 4rem; }
-      .flower-name { font-size: 1.3rem; }
-      .album-spine { height: 310px; }
-    }
-
-    @media (max-width: 600px) {
-      .card-slot { width: 170px; height: 250px; }
-      .card-slot.left  { transform: rotateY(6deg) rotateX(2deg) translateZ(10px) translateX(-60px); }
-      .card-slot.right { transform: rotateY(-6deg) rotateX(2deg) translateZ(10px) translateX(60px); }
-      .card-slot.left.slide-out  { transform: rotateY(30deg) translateZ(-30px) translateX(-160px); opacity: 0; }
-      .card-slot.right.slide-out { transform: rotateY(-30deg) translateZ(-30px) translateX(160px); opacity: 0; }
-      .card-slot.left.slide-in   { transform: rotateY(30deg) translateZ(-30px) translateX(-160px); opacity: 0; }
-      .card-slot.right.slide-in  { transform: rotateY(-30deg) translateZ(-30px) translateX(160px); opacity: 0; }
-      .flower-icon { font-size: 3rem; }
-      .flower-name { font-size: 1rem; }
-      .flower-sub { font-size: 0.7rem; padding-top: 6px; }
-      .album-spine { height: 250px; width: 3px; }
-      .btn { width: 48px; height: 48px; font-size: 1.3rem; }
-      .page-indicator { font-size: 0.9rem; padding: 0.4rem 1rem; min-width: 100px; }
-      .card-index { font-size: 0.7rem; padding: 2px 7px; top: 8px; right: 10px; }
-    }
-
-    @media (max-width: 450px) {
-      .card-slot { width: 140px; height: 210px; }
-      .card-slot.left  { transform: rotateY(5deg) translateZ(5px) translateX(-40px); }
-      .card-slot.right { transform: rotateY(-5deg) translateZ(5px) translateX(40px); }
-      .flower-icon { font-size: 2.4rem; }
-      .flower-name { font-size: 0.85rem; }
-      .flower-sub { font-size: 0.6rem; padding-top: 4px; margin-top: 6px; }
-      .album-spine { height: 210px; width: 2px; }
-      .controls { gap: 0.7rem; }
-      .btn { width: 40px; height: 40px; font-size: 1.1rem; }
-      .page-indicator { font-size: 0.75rem; padding: 0.35rem 0.7rem; min-width: 80px; }
+      .flower-name { font-size: 1.2rem; }
+      .nav-arrow { width: 36px; height: 36px; font-size: 1.1rem; }
     }
   </style>
 </head>
 <body>
+
   <div class="album-scene">
-    <div class="book-stage">
-      <div class="album-spine"></div>
 
-      <!-- LEFT CARD – always on the left -->
-      <div class="card-slot left" id="leftSlot">
-        <div class="flower-card">
-          <div class="card-index" id="leftIndex">1</div>
-          <div class="flower-icon" id="leftIcon">🌻</div>
-          <div class="flower-name" id="leftName">Sunflower</div>
-          <div class="flower-sub" id="leftSub">Helianthus annuus</div>
-        </div>
-      </div>
+    <!-- LEFT 3D CARD -->
+    <div class="page-card left">
+      <div class="card-index" id="leftIndex">1 / 15</div>
 
-      <!-- RIGHT CARD – always on the right -->
-      <div class="card-slot right" id="rightSlot">
-        <div class="flower-card">
-          <div class="card-index" id="rightIndex">2</div>
-          <div class="flower-icon" id="rightIcon">🌹</div>
-          <div class="flower-name" id="rightName">Rose</div>
-          <div class="flower-sub" id="rightSub">Rosa rubiginosa</div>
-        </div>
+      <button class="nav-arrow prev" id="leftPrev" aria-label="Previous flower">‹</button>
+      <button class="nav-arrow next" id="leftNext" aria-label="Next flower">›</button>
+
+      <div class="flower-display" id="leftDisplay">
+        <div class="flower-icon" id="leftIcon">🌻</div>
+        <div class="flower-name" id="leftName">Sunflower</div>
+        <div class="flower-sub" id="leftSub">Helianthus annuus</div>
       </div>
     </div>
 
-    <!-- Controls:  <  [page]  >  -->
-    <div class="controls">
-      <button class="btn" id="prevBtn" aria-label="Previous">‹</button>
-      <span class="page-indicator" id="pageIndicator">1 / 15</span>
-      <button class="btn" id="nextBtn" aria-label="Next">›</button>
+    <!-- CENTER SMALL PREVIEW BOX WITH ^ / v (as in bottom sketch) -->
+    <div class="center-preview">
+      <div class="vertical-nav">
+        <button class="v-btn" id="upBtn" aria-label="Up">^</button>
+        <button class="v-btn" id="downBtn" aria-label="Down">v</button>
+      </div>
+      <div class="preview-icon" id="previewIcon">🌻</div>
+      <div class="preview-name" id="previewName">1 / 15</div>
     </div>
+
+    <!-- RIGHT 3D CARD -->
+    <div class="page-card right">
+      <div class="card-index" id="rightIndex">2 / 15</div>
+
+      <button class="nav-arrow prev" id="rightPrev" aria-label="Previous flower">‹</button>
+      <button class="nav-arrow next" id="rightNext" aria-label="Next flower">›</button>
+
+      <div class="flower-display" id="rightDisplay">
+        <div class="flower-icon" id="rightIcon">🌹</div>
+        <div class="flower-name" id="rightName">Rose</div>
+        <div class="flower-sub" id="rightSub">Rosa rubiginosa</div>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    (function() {
-      // ── 15 flower cards ──────────────────────────────────────────
+    (function () {
       const flowers = [
-        { icon: "🌻", name: "Sunflower",       sub: "Helianthus annuus"      },
-        { icon: "🌹", name: "Rose",            sub: "Rosa rubiginosa"        },
-        { icon: "🌷", name: "Tulip",           sub: "Tulipa gesneriana"      },
-        { icon: "🌸", name: "Cherry Blossom",  sub: "Prunus serrulata"       },
-        { icon: "🌺", name: "Hibiscus",        sub: "Hibiscus rosa-sinensis" },
-        { icon: "🌼", name: "Daisy",           sub: "Bellis perennis"        },
-        { icon: "🪷", name: "Lotus",           sub: "Nelumbo nucifera"       },
-        { icon: "🌵", name: "Cactus Flower",   sub: "Cactaceae"              },
-        { icon: "🌿", name: "Lavender",        sub: "Lavandula angustifolia" },
-        { icon: "🌾", name: "Wheat",           sub: "Triticum aestivum"      },
-        { icon: "🪻", name: "Hyacinth",        sub: "Hyacinthus orientalis"  },
-        { icon: "🌱", name: "Sprout",          sub: "Plantula viridis"       },
-        { icon: "💐", name: "Bouquet",         sub: "Compositio floralis"    },
-        { icon: "🌳", name: "Blossom Tree",    sub: "Prunus arbor"           },
-        { icon: "🍀", name: "Clover",          sub: "Trifolium repens"       }
+        { icon: "🌻", name: "Sunflower",      sub: "Helianthus annuus"      },
+        { icon: "🌹", name: "Rose",           sub: "Rosa rubiginosa"        },
+        { icon: "🌷", name: "Tulip",          sub: "Tulipa gesneriana"      },
+        { icon: "🌸", name: "Cherry Blossom", sub: "Prunus serrulata"       },
+        { icon: "🌺", name: "Hibiscus",       sub: "Hibiscus rosa-sinensis" },
+        { icon: "🌼", name: "Daisy",          sub: "Bellis perennis"        },
+        { icon: "🪷", name: "Lotus",          sub: "Nelumbo nucifera"       },
+        { icon: "🌵", name: "Cactus Flower",  sub: "Cactaceae"              },
+        { icon: "🌿", name: "Lavender",       sub: "Lavandula angustifolia" },
+        { icon: "🌾", name: "Wheat",          sub: "Triticum aestivum"      },
+        { icon: "🪻", name: "Hyacinth",       sub: "Hyacinthus orientalis"  },
+        { icon: "🌱", name: "Sprout",         sub: "Plantula viridis"       },
+        { icon: "💐", name: "Bouquet",        sub: "Compositio floralis"    },
+        { icon: "🌳", name: "Blossom Tree",   sub: "Prunus arbor"           },
+        { icon: "🍀", name: "Clover",         sub: "Trifolium repens"       }
       ];
 
-      const TOTAL = flowers.length; // 15
+      const TOTAL = flowers.length;
 
-      // ── DOM ─────────────────────────────────────────────────────
-      const leftSlot    = document.getElementById('leftSlot');
-      const rightSlot   = document.getElementById('rightSlot');
-      const leftIcon    = document.getElementById('leftIcon');
-      const leftName    = document.getElementById('leftName');
-      const leftSub     = document.getElementById('leftSub');
-      const leftIndex   = document.getElementById('leftIndex');
-      const rightIcon   = document.getElementById('rightIcon');
-      const rightName   = document.getElementById('rightName');
-      const rightSub    = document.getElementById('rightSub');
-      const rightIndex  = document.getElementById('rightIndex');
-      const pageIndicator = document.getElementById('pageIndicator');
-      const prevBtn     = document.getElementById('prevBtn');
-      const nextBtn     = document.getElementById('nextBtn');
+      // Two independent card states (left & right)
+      let leftIdx = 0;
+      let rightIdx = 1;
 
-      // ── State ───────────────────────────────────────────────────
-      // We show a PAIR of cards: index `i` on the LEFT, index `(i+1)` on the RIGHT.
-      // `currentIndex` is the index shown on the LEFT card.
-      let currentIndex = 0;
-      let isAnimating  = false;
+      const leftDisplay  = document.getElementById('leftDisplay');
+      const rightDisplay = document.getElementById('rightDisplay');
 
-      // ── Helpers ─────────────────────────────────────────────────
-      function fillCard(iconEl, nameEl, subEl, idxEl, data, number) {
-        iconEl.textContent = data.icon;
-        nameEl.textContent = data.name;
-        subEl.textContent  = data.sub;
-        idxEl.textContent  = number;
+      function renderCard(side, idx) {
+        const data = flowers[(idx + TOTAL) % TOTAL];
+        document.getElementById(side + 'Icon').textContent = data.icon;
+        document.getElementById(side + 'Name').textContent = data.name;
+        document.getElementById(side + 'Sub').textContent  = data.sub;
+        document.getElementById(side + 'Index').textContent = `${((idx + TOTAL) % TOTAL) + 1} / ${TOTAL}`;
       }
 
-      function renderPair() {
-        const leftIdx  = currentIndex;
-        const rightIdx = (currentIndex + 1) % TOTAL;
-
-        fillCard(leftIcon, leftName, leftSub, leftIndex,
-                 flowers[leftIdx], leftIdx + 1);
-        fillCard(rightIcon, rightName, rightSub, rightIndex,
-                 flowers[rightIdx], rightIdx + 1);
-
-        pageIndicator.textContent = `${leftIdx + 1} – ${rightIdx + 1} / ${TOTAL}`;
+      function updatePreview() {
+        const data = flowers[(leftIdx + TOTAL) % TOTAL];
+        document.getElementById('previewIcon').textContent = data.icon;
+        document.getElementById('previewName').textContent = `${((leftIdx + TOTAL) % TOTAL) + 1} / ${TOTAL}`;
       }
 
-      // ── Slide-out / slide-in helpers ─────────────────────────────
-      // direction: 'next'  →  both cards slide OUT to their own side,
-      //                        content changes, then slide IN from their own side.
-      // direction: 'prev'  →  same mechanics (content changes backward).
-      function animateChange(direction) {
-        if (isAnimating) return;
-        isAnimating = true;
+      // Change a specific side (left or right) with slide direction
+      function changeSide(side, step) {
+        const display = side === 'left' ? leftDisplay : rightDisplay;
 
-        // Remove any lingering classes
-        leftSlot.classList.remove('slide-out', 'slide-in');
-        rightSlot.classList.remove('slide-out', 'slide-in');
+        // Slide out in direction of step
+        display.classList.add(step > 0 ? 'slide-left' : 'slide-right');
 
-        // Step 1: slide OUT
-        leftSlot.classList.add('slide-out');
-        rightSlot.classList.add('slide-out');
-
-        // Step 2: after slide-out finishes, update content & bring back in
         setTimeout(() => {
-          // Update the index
-          if (direction === 'next') {
-            currentIndex = (currentIndex + 1) % TOTAL;
+          if (side === 'left') {
+            leftIdx = (leftIdx + step + TOTAL) % TOTAL;
+            renderCard('left', leftIdx);
+            // Keep right card synced or independent? Let's keep independent per sketch arrows
           } else {
-            currentIndex = (currentIndex - 1 + TOTAL) % TOTAL;
+            rightIdx = (rightIdx + step + TOTAL) % TOTAL;
+            renderCard('right', rightIdx);
           }
 
-          renderPair();
+          // Slide back in from opposite side
+          display.classList.remove('slide-left', 'slide-right');
+          display.classList.add(step > 0 ? 'slide-right' : 'slide-left');
 
-          // Remove slide-out, add slide-in (cards start off-screen on their own side)
-          leftSlot.classList.remove('slide-out');
-          rightSlot.classList.remove('slide-out');
-          leftSlot.classList.add('slide-in');
-          rightSlot.classList.add('slide-in');
-
-          // Force reflow so the browser registers the "in" start state
-          void leftSlot.offsetWidth;
-          void rightSlot.offsetWidth;
-
-          // Step 3: after a tick, remove slide-in → cards transition to their resting positions
           requestAnimationFrame(() => {
-            leftSlot.classList.remove('slide-in');
-            rightSlot.classList.remove('slide-in');
-
-            // Wait for the transition to finish before unlocking
-            setTimeout(() => {
-              isAnimating = false;
-            }, 520); // slightly longer than the 0.5s transition
+            display.classList.remove('slide-right', 'slide-left');
           });
-        }, 420); // wait for slide-out to finish
+
+          updatePreview();
+        }, 220);
       }
 
-      // ── Events ──────────────────────────────────────────────────
-      nextBtn.addEventListener('click', () => animateChange('next'));
-      prevBtn.addEventListener('click', () => animateChange('prev'));
+      // Button Bindings
+      document.getElementById('leftPrev').addEventListener('click', () => changeSide('left', -1));
+      document.getElementById('leftNext').addEventListener('click', () => changeSide('left', 1));
+      document.getElementById('rightPrev').addEventListener('click', () => changeSide('right', -1));
+      document.getElementById('rightNext').addEventListener('click', () => changeSide('right', 1));
 
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); animateChange('next'); }
-        if (e.key === 'ArrowLeft')  { e.preventDefault(); animateChange('prev'); }
-      });
+      // Center preview ^ / v controls
+      document.getElementById('upBtn').addEventListener('click', () => changeSide('left', -1));
+      document.getElementById('downBtn').addEventListener('click', () => changeSide('left', 1));
 
-      // ── Init ────────────────────────────────────────────────────
-      renderPair();
+      // Initial render
+      renderCard('left', leftIdx);
+      renderCard('right', rightIdx);
+      updatePreview();
     })();
   </script>
 </body>
