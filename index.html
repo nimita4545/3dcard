@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Flower Album · Left & Right Cards</title>
+  <title>3D Flower Album · 15 Cards · Left & Right Swap</title>
   <style>
     * {
       margin: 0;
@@ -12,203 +12,283 @@
     }
 
     body {
-      background: linear-gradient(145deg, #1a2f1f 0%, #0e1a12 100%);
+      background: radial-gradient(circle at 50% 30%, #1e2f1e, #0a120a);
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
       padding: 1rem;
+      overflow: hidden;
     }
 
-    /* main album container */
-    .album {
+    /* 3D scene */
+    .album-scene {
       perspective: 1800px;
-      perspective-origin: 50% 40%;
+      perspective-origin: 50% 45%;
       width: 100%;
-      max-width: 1200px;
+      max-width: 1100px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
+      gap: 1.2rem;
     }
 
-    /* book-like 3D stage */
+    /* book / album stage */
     .book-stage {
       position: relative;
       width: 100%;
-      height: 500px;
+      height: 440px;
       display: flex;
       justify-content: center;
       align-items: center;
       transform-style: preserve-3d;
-      transition: transform 0.3s ease;
     }
 
-    /* left & right card wrappers – each holds a card */
+    /* each card slot – positioned left or right */
     .card-slot {
-      position: relative;
-      width: 260px;
-      height: 360px;
+      position: absolute;
+      width: 280px;
+      height: 380px;
       transform-style: preserve-3d;
-      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-      margin: 0 2rem;
-      flex-shrink: 0;
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
+                  opacity 0.35s ease;
+      will-change: transform;
     }
 
-    /* LEFT card: rotated slightly towards viewer + shifted left */
+    /* LEFT position */
     .card-slot.left {
-      transform: rotateY(12deg) rotateX(3deg) translateZ(20px) translateX(-40px);
+      transform: rotateY(10deg) rotateX(2deg) translateZ(30px) translateX(-130px);
+      z-index: 10;
     }
 
-    /* RIGHT card: rotated opposite direction + shifted right */
+    /* RIGHT position */
     .card-slot.right {
-      transform: rotateY(-12deg) rotateX(3deg) translateZ(20px) translateX(40px);
+      transform: rotateY(-10deg) rotateX(2deg) translateZ(30px) translateX(130px);
+      z-index: 10;
     }
 
-    /* subtle float effect */
-    .card-slot.left:hover {
-      transform: rotateY(6deg) rotateX(2deg) translateZ(40px) translateX(-40px);
-    }
-    .card-slot.right:hover {
-      transform: rotateY(-6deg) rotateX(2deg) translateZ(40px) translateX(40px);
+    /* hidden states for swap animation */
+    .card-slot.swap-out-left {
+      transform: rotateY(40deg) rotateX(5deg) translateZ(-60px) translateX(-320px);
+      opacity: 0;
+      z-index: 5;
     }
 
-    /* actual card – with 3D depth, shadows and rounded corners */
+    .card-slot.swap-out-right {
+      transform: rotateY(-40deg) rotateX(5deg) translateZ(-60px) translateX(320px);
+      opacity: 0;
+      z-index: 5;
+    }
+
+    .card-slot.swap-in-left {
+      transform: rotateY(10deg) rotateX(2deg) translateZ(30px) translateX(-130px);
+      opacity: 1;
+      z-index: 10;
+    }
+
+    .card-slot.swap-in-right {
+      transform: rotateY(-10deg) rotateX(2deg) translateZ(30px) translateX(130px);
+      opacity: 1;
+      z-index: 10;
+    }
+
+    /* the actual card face */
     .flower-card {
       width: 100%;
       height: 100%;
       background: #fef9e7;
-      border-radius: 28px;
-      box-shadow: 
-        0 25px 35px -10px rgba(0, 0, 0, 0.7),
+      border-radius: 26px;
+      box-shadow:
+        0 25px 40px -10px rgba(0, 0, 0, 0.8),
         0 0 0 2px rgba(255, 240, 200, 0.5),
-        inset 0 2px 8px rgba(255, 255, 255, 0.8);
+        inset 0 2px 10px rgba(255, 255, 255, 0.8);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem 1rem;
-      transform-style: preserve-3d;
-      transition: box-shadow 0.3s, filter 0.3s;
+      padding: 1.2rem;
       backface-visibility: hidden;
       position: relative;
       overflow: hidden;
+      transform-style: preserve-3d;
+      transition: box-shadow 0.3s;
     }
 
-    /* subtle inner glow + paper texture */
     .flower-card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 30% 20%, rgba(255, 245, 200, 0.4), transparent 70%);
-      border-radius: 28px;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 245, 200, 0.45), transparent 70%);
+      border-radius: 26px;
       pointer-events: none;
     }
 
-    /* flower illustration area */
     .flower-icon {
-      font-size: 5.5rem;
+      font-size: 5.2rem;
       line-height: 1;
-      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.2));
-      transform: translateZ(25px);
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
+      transform: translateZ(30px);
       transition: transform 0.3s;
-      margin-bottom: 0.5rem;
-      text-shadow: 2px 4px 12px rgba(0, 0, 0, 0.2);
+      margin-bottom: 0.3rem;
     }
 
     .flower-card:hover .flower-icon {
-      transform: translateZ(40px) scale(1.02);
+      transform: translateZ(45px) scale(1.03);
     }
 
-    /* flower name */
     .flower-name {
-      font-size: 1.7rem;
+      font-size: 1.6rem;
       font-weight: 600;
       color: #2d3e2d;
-      letter-spacing: 1px;
-      transform: translateZ(18px);
-      text-shadow: 0 2px 4px rgba(255, 255, 200, 0.8);
-      margin-top: 0.25rem;
+      letter-spacing: 0.5px;
+      transform: translateZ(20px);
+      text-shadow: 0 2px 6px rgba(255, 255, 200, 0.9);
+      text-align: center;
+      margin-top: 0.2rem;
     }
 
-    /* little decorative line */
     .flower-sub {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: #5a6e5a;
       font-style: italic;
-      transform: translateZ(12px);
-      margin-top: 8px;
-      border-top: 1px solid rgba(100, 120, 90, 0.3);
+      transform: translateZ(14px);
+      margin-top: 10px;
+      border-top: 1px solid rgba(100, 120, 90, 0.35);
       padding-top: 10px;
-      width: 70%;
+      width: 75%;
       text-align: center;
     }
 
-    /* card depth shadow on the "ground" */
+    /* card number badge */
+    .card-index {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #8b7a5a;
+      background: rgba(255, 245, 220, 0.7);
+      padding: 4px 10px;
+      border-radius: 30px;
+      transform: translateZ(25px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      letter-spacing: 1px;
+    }
+
+    /* shadow under each card */
     .card-slot::after {
       content: "";
       position: absolute;
-      bottom: -18px;
+      bottom: -22px;
       left: 10%;
       width: 80%;
-      height: 22px;
-      background: rgba(0, 0, 0, 0.5);
-      filter: blur(15px);
+      height: 26px;
+      background: rgba(0, 0, 0, 0.55);
+      filter: blur(18px);
       border-radius: 50%;
-      opacity: 0.45;
-      transform: translateZ(-10px) rotateX(90deg) translateY(20px);
+      opacity: 0.5;
+      transform: translateZ(-20px) rotateX(90deg) translateY(30px);
       transition: opacity 0.3s, filter 0.3s;
     }
 
-    .card-slot.left:hover::after,
-    .card-slot.right:hover::after {
-      opacity: 0.3;
-      filter: blur(20px);
+    .card-slot:hover::after {
+      opacity: 0.35;
+      filter: blur(22px);
     }
 
-    /* small decorative "album hinge" between cards */
+    /* spine / hinge */
     .album-spine {
-      width: 4px;
-      height: 360px;
-      background: linear-gradient(to right, #a58e5e, #dac292, #a58e5e);
-      border-radius: 4px;
-      box-shadow: 0 0 15px #d4b47c;
-      margin: 0 -0.5rem;
-      transform: translateZ(-10px) rotateY(0deg);
-      opacity: 0.5;
-      position: relative;
-    }
-
-    /* add subtle floating particles for depth */
-    .album-spine::after {
-      content: "";
       position: absolute;
-      top: 0;
-      left: -6px;
-      width: 16px;
-      height: 100%;
-      background: radial-gradient(ellipse at center, #fff4d6 0%, transparent 70%);
-      opacity: 0.15;
-      filter: blur(8px);
+      width: 5px;
+      height: 380px;
+      background: linear-gradient(to right, #a58e5e, #e2ca94, #a58e5e);
+      border-radius: 6px;
+      box-shadow: 0 0 20px #d4b47c;
+      transform: translateZ(-10px);
+      opacity: 0.55;
+      z-index: 2;
     }
 
-    /* responsive adjustments */
-    @media (max-width: 700px) {
-      .book-stage {
-        height: 400px;
-        flex-wrap: wrap;
-        gap: 1rem;
-      }
+    /* controls */
+    .controls {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.8rem;
+      z-index: 30;
+      transform-style: preserve-3d;
+    }
+
+    .btn {
+      background: #2e3f2e;
+      border: none;
+      color: #f3e9ce;
+      font-size: 1.3rem;
+      font-weight: 600;
+      padding: 0.7rem 1.8rem;
+      border-radius: 50px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.7),
+                  inset 0 1px 4px rgba(255, 255, 220, 0.3);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(220, 200, 140, 0.4);
+      transform: translateZ(10px);
+    }
+
+    .btn:hover {
+      background: #3f543f;
+      transform: translateZ(20px) scale(1.02);
+      box-shadow: 0 14px 22px -6px black;
+    }
+
+    .btn:active {
+      transform: translateZ(5px) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+      filter: grayscale(0.6);
+    }
+
+    .page-indicator {
+      color: #dacba4;
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.4rem 1.4rem;
+      border-radius: 40px;
+      border: 1px solid rgba(200, 180, 120, 0.3);
+      backdrop-filter: blur(4px);
+      transform: translateZ(10px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Responsive */
+    @media (max-width: 850px) {
       .card-slot {
-        width: 200px;
-        height: 280px;
-        margin: 0 0.5rem;
+        width: 220px;
+        height: 310px;
       }
       .card-slot.left {
-        transform: rotateY(8deg) rotateX(2deg) translateZ(10px) translateX(-20px);
+        transform: rotateY(8deg) rotateX(2deg) translateZ(20px) translateX(-90px);
       }
       .card-slot.right {
-        transform: rotateY(-8deg) rotateX(2deg) translateZ(10px) translateX(20px);
+        transform: rotateY(-8deg) rotateX(2deg) translateZ(20px) translateX(90px);
+      }
+      .card-slot.swap-out-left {
+        transform: rotateY(35deg) translateZ(-50px) translateX(-240px);
+      }
+      .card-slot.swap-out-right {
+        transform: rotateY(-35deg) translateZ(-50px) translateX(240px);
       }
       .flower-icon {
         font-size: 4rem;
@@ -217,16 +297,26 @@
         font-size: 1.3rem;
       }
       .album-spine {
-        height: 280px;
-        width: 3px;
-        margin: 0 -0.2rem;
+        height: 310px;
       }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 600px) {
       .card-slot {
-        width: 160px;
-        height: 240px;
+        width: 170px;
+        height: 250px;
+      }
+      .card-slot.left {
+        transform: rotateY(6deg) rotateX(2deg) translateZ(10px) translateX(-60px);
+      }
+      .card-slot.right {
+        transform: rotateY(-6deg) rotateX(2deg) translateZ(10px) translateX(60px);
+      }
+      .card-slot.swap-out-left {
+        transform: rotateY(30deg) translateZ(-30px) translateX(-160px);
+      }
+      .card-slot.swap-out-right {
+        transform: rotateY(-30deg) translateZ(-30px) translateX(160px);
       }
       .flower-icon {
         font-size: 3rem;
@@ -236,177 +326,283 @@
       }
       .flower-sub {
         font-size: 0.7rem;
-        padding-top: 5px;
+        padding-top: 6px;
       }
       .album-spine {
-        height: 240px;
-        width: 2px;
+        height: 250px;
+        width: 3px;
+      }
+      .btn {
+        font-size: 1rem;
+        padding: 0.5rem 1.2rem;
+      }
+      .page-indicator {
+        font-size: 0.9rem;
+        padding: 0.3rem 0.9rem;
+      }
+      .card-index {
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        top: 8px;
+        right: 10px;
       }
     }
 
-    /* subtle page-lighting */
-    .book-stage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 30%, rgba(255, 240, 180, 0.08), transparent 70%);
-      pointer-events: none;
-      transform: translateZ(-50px);
+    @media (max-width: 450px) {
+      .card-slot {
+        width: 140px;
+        height: 210px;
+      }
+      .card-slot.left {
+        transform: rotateY(5deg) translateZ(5px) translateX(-40px);
+      }
+      .card-slot.right {
+        transform: rotateY(-5deg) translateZ(5px) translateX(40px);
+      }
+      .flower-icon {
+        font-size: 2.4rem;
+      }
+      .flower-name {
+        font-size: 0.85rem;
+      }
+      .flower-sub {
+        font-size: 0.6rem;
+        padding-top: 4px;
+        margin-top: 6px;
+      }
+      .album-spine {
+        height: 210px;
+        width: 2px;
+      }
+      .controls {
+        gap: 0.6rem;
+      }
+      .btn {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="album">
-    <div class="book-stage">
-      <!-- LEFT CARD: Sunflower -->
-      <div class="card-slot left">
-        <div class="flower-card">
-          <div class="flower-icon">🌻</div>
-          <div class="flower-name">Sunflower</div>
-          <div class="flower-sub">Helianthus annuus</div>
+  <div class="album-scene">
+    <div class="book-stage" id="bookStage">
+      <!-- Spine -->
+      <div class="album-spine"></div>
+
+      <!-- LEFT card slot -->
+      <div class="card-slot left" id="leftSlot">
+        <div class="flower-card" id="leftCard">
+          <div class="card-index" id="leftIndex">1</div>
+          <div class="flower-icon" id="leftIcon">🌻</div>
+          <div class="flower-name" id="leftName">Sunflower</div>
+          <div class="flower-sub" id="leftSub">Helianthus annuus</div>
         </div>
       </div>
 
-      <!-- Central spine / album hinge decoration -->
-      <div class="album-spine"></div>
-
-      <!-- RIGHT CARD: Rose -->
-      <div class="card-slot right">
-        <div class="flower-card">
-          <div class="flower-icon">🌹</div>
-          <div class="flower-name">Rose</div>
-          <div class="flower-sub">Rosa rubiginosa</div>
+      <!-- RIGHT card slot -->
+      <div class="card-slot right" id="rightSlot">
+        <div class="flower-card" id="rightCard">
+          <div class="card-index" id="rightIndex">2</div>
+          <div class="flower-icon" id="rightIcon">🌹</div>
+          <div class="flower-name" id="rightName">Rose</div>
+          <div class="flower-sub" id="rightSub">Rosa rubiginosa</div>
         </div>
       </div>
     </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn" id="prevBtn" aria-label="Previous pair">◀ PREV</button>
+      <span class="page-indicator" id="pageIndicator">1 – 2 / 15</span>
+      <button class="btn" id="nextBtn" aria-label="Next pair">NEXT ▶</button>
+    </div>
   </div>
 
-  <!-- extra small enhancement: dynamically add a third card on wider screens? No, keep as spec: left & right exactly -->
-  <!-- but we want multiple cards? The request says "multiple cards about flowers and make them be left and right like albums" 
-       We can showcase a second pair? Actually "multiple cards" can mean more than two, but we can simulate by adding two more? 
-       However the design with left/right is clearly two opposite sides. To add more cards, we could wrap them in a second row, 
-       but that would break the album metaphor. Better interpretation: a collection of cards displayed as left/right pages.
-       But to show "multiple cards" maybe we can have an extra pair behind? Let's add subtle extra cards behind the main ones.
-       BUT careful: The request says "multiple cards about flowers and make them be left and right like like albums"
-       So we will make TWO MAIN cards left and right, and behind them show two more cards slightly visible, so total 4 cards?
-       That would be a nice album spread. Let's add two extra cards behind, slightly rotated, as if more pages.
-       I'll add two more card slots inside the stage, placed behind and shifted. They will be visible as depth. 
-  -->
-  <!-- I'll enhance the book stage with extra background cards for "multiple" feeling -->
-  <style>
-    /* extra background cards for depth – multiple cards in album */
-    .card-slot.extra-left {
-      position: absolute;
-      width: 240px;
-      height: 340px;
-      left: 8%;
-      top: 8%;
-      transform: rotateY(18deg) rotateX(4deg) translateZ(-30px) translateX(-60px);
-      opacity: 0.6;
-      z-index: -1;
-      pointer-events: none;
-      transition: transform 0.6s, opacity 0.4s;
-    }
-
-    .card-slot.extra-right {
-      position: absolute;
-      width: 240px;
-      height: 340px;
-      right: 8%;
-      top: 8%;
-      transform: rotateY(-18deg) rotateX(4deg) translateZ(-30px) translateX(60px);
-      opacity: 0.6;
-      z-index: -1;
-      pointer-events: none;
-      transition: transform 0.6s, opacity 0.4s;
-    }
-
-    .book-stage:hover .extra-left {
-      transform: rotateY(14deg) rotateX(3deg) translateZ(-15px) translateX(-50px);
-      opacity: 0.75;
-    }
-
-    .book-stage:hover .extra-right {
-      transform: rotateY(-14deg) rotateX(3deg) translateZ(-15px) translateX(50px);
-      opacity: 0.75;
-    }
-
-    /* adjust extra cards inside */
-    .card-slot.extra-left .flower-card,
-    .card-slot.extra-right .flower-card {
-      background: #f9f0de;
-      box-shadow: 0 20px 30px -8px rgba(0, 0, 0, 0.6), inset 0 2px 8px rgba(255, 255, 240, 0.8);
-      border-radius: 28px;
-    }
-
-    .card-slot.extra-left .flower-icon,
-    .card-slot.extra-right .flower-icon {
-      font-size: 4.5rem;
-      transform: translateZ(18px);
-    }
-
-    .card-slot.extra-left .flower-name,
-    .card-slot.extra-right .flower-name {
-      font-size: 1.5rem;
-      transform: translateZ(12px);
-    }
-
-    /* position adjustments for smaller screens */
-    @media (max-width: 700px) {
-      .card-slot.extra-left,
-      .card-slot.extra-right {
-        width: 180px;
-        height: 260px;
-        top: 6%;
-      }
-      .card-slot.extra-left {
-        left: 3%;
-        transform: rotateY(15deg) rotateX(3deg) translateZ(-20px) translateX(-30px);
-      }
-      .card-slot.extra-right {
-        right: 3%;
-        transform: rotateY(-15deg) rotateX(3deg) translateZ(-20px) translateX(30px);
-      }
-      .card-slot.extra-left .flower-icon,
-      .card-slot.extra-right .flower-icon {
-        font-size: 3.2rem;
-      }
-      .card-slot.extra-left .flower-name,
-      .card-slot.extra-right .flower-name {
-        font-size: 1.1rem;
-      }
-    }
-
-    @media (max-width: 500px) {
-      .card-slot.extra-left,
-      .card-slot.extra-right {
-        width: 140px;
-        height: 210px;
-      }
-      .card-slot.extra-left .flower-icon,
-      .card-slot.extra-right .flower-icon {
-        font-size: 2.5rem;
-      }
-      .card-slot.extra-left .flower-name,
-      .card-slot.extra-right .flower-name {
-        font-size: 0.9rem;
-      }
-    }
-  </style>
-
-  <!-- add extra background cards to make it a "multiple card" album -->
-  <!-- I need to inject them inside .book-stage, but they are absolute so I'll add via HTML structure -->
   <script>
-    // Since we can't directly edit the existing .book-stage without restructuring, 
-    // we'll do it via DOM after load. But to keep HTML declarative, I'll rebuild the stage with extra cards.
-    // Actually simpler: modify the existing HTML manually. 
-    // I'll rewrite the book-stage section using innerHTML replacement on DOMContentLoaded.
-    // But the code should be clean, so I'll just change the static HTML.
+    (function() {
+      // ── 15 flower cards ──────────────────────────────────────────────
+      const flowers = [
+        { icon: "🌻", name: "Sunflower", sub: "Helianthus annuus" },
+        { icon: "🌹", name: "Rose", sub: "Rosa rubiginosa" },
+        { icon: "🌷", name: "Tulip", sub: "Tulipa gesneriana" },
+        { icon: "🌸", name: "Cherry Blossom", sub: "Prunus serrulata" },
+        { icon: "🌺", name: "Hibiscus", sub: "Hibiscus rosa-sinensis" },
+        { icon: "🌼", name: "Daisy", sub: "Bellis perennis" },
+        { icon: "🪷", name: "Lotus", sub: "Nelumbo nucifera" },
+        { icon: "🌵", name: "Cactus Flower", sub: "Cactaceae" },
+        { icon: "🌿", name: "Lavender", sub: "Lavandula angustifolia" },
+        { icon: "🌾", name: "Wheat", sub: "Triticum aestivum" },
+        { icon: "🪻", name: "Hyacinth", sub: "Hyacinthus orientalis" },
+        { icon: "🌱", name: "Sprout", sub: "Plantula viridis" },
+        { icon: "💐", name: "Bouquet", sub: "Compositio floralis" },
+        { icon: "🌳", name: "Blossom Tree", sub: "Prunus arbor" },
+        { icon: "🍀", name: "Clover", sub: "Trifolium repens" }
+      ];
+
+      // Total cards = 15
+      const TOTAL = flowers.length; // 15
+
+      // ── DOM elements ────────────────────────────────────────────────
+      const leftSlot = document.getElementById('leftSlot');
+      const rightSlot = document.getElementById('rightSlot');
+      const leftIcon = document.getElementById('leftIcon');
+      const leftName = document.getElementById('leftName');
+      const leftSub = document.getElementById('leftSub');
+      const leftIndex = document.getElementById('leftIndex');
+      const rightIcon = document.getElementById('rightIcon');
+      const rightName = document.getElementById('rightName');
+      const rightSub = document.getElementById('rightSub');
+      const rightIndex = document.getElementById('rightIndex');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      // ── State ───────────────────────────────────────────────────────
+      // We show a PAIR (left and right) at a time.
+      // indexLeft is the flower index for the left card.
+      // indexRight is the flower index for the right card.
+      // They are always consecutive: indexRight = indexLeft + 1 (mod TOTAL) —
+      // but we need the pair to wrap around so that when indexLeft = 14, indexRight = 0.
+      // However, the visual display should show the pair as two cards.
+      // To keep it simple, we treat the pair as starting at `currentStartIndex` (left card).
+      // The right card is (currentStartIndex + 1) % TOTAL.
+      // BUT if currentStartIndex = 14, right card = 0 → that's fine, shows card 15 and card 1.
+      // When we go "next", we shift the pair by 1: new left index = (currentStartIndex + 1) % TOTAL,
+      // new right index = (newLeft + 1) % TOTAL.
+      // Actually, to mimic flipping through an album, we want each "page" to show two cards,
+      // but the user can step through all 15 cards by shifting the window.
+      // We'll allow currentStartIndex to go from 0 to TOTAL-1.
+      // When currentStartIndex is 14, left card = 14, right card = 0.
+      // Next -> currentStartIndex = 0 (wrap around).
+      // Previous -> (currentStartIndex - 1 + TOTAL) % TOTAL.
+
+      let currentStartIndex = 0; // left card index
+
+      // Flag to prevent double-click during animation
+      let isAnimating = false;
+
+      // ── Helper: get flower data for index (0-based) ──────────────────
+      function getFlower(index) {
+        return flowers[index % TOTAL];
+      }
+
+      // ── Update the DOM with current pair ────────────────────────────
+      function renderPair() {
+        const leftIdx = currentStartIndex;
+        const rightIdx = (currentStartIndex + 1) % TOTAL;
+
+        const leftFlower = getFlower(leftIdx);
+        const rightFlower = getFlower(rightIdx);
+
+        leftIcon.textContent = leftFlower.icon;
+        leftName.textContent = leftFlower.name;
+        leftSub.textContent = leftFlower.sub;
+        leftIndex.textContent = (leftIdx + 1).toString();
+
+        rightIcon.textContent = rightFlower.icon;
+        rightName.textContent = rightFlower.name;
+        rightSub.textContent = rightFlower.sub;
+        rightIndex.textContent = (rightIdx + 1).toString();
+
+        // Update page indicator: show "left – right / 15"
+        pageIndicator.textContent = `${leftIdx + 1} – ${rightIdx + 1} / ${TOTAL}`;
+
+        // Enable/disable buttons if needed (always enabled, but we can keep them active)
+        // We'll keep them always active since it wraps around.
+        prevBtn.disabled = false;
+        nextBtn.disabled = false;
+      }
+
+      // ── Animate the swap ────────────────────────────────────────────
+      function animateSwap(direction) {
+        // direction: 'next' or 'prev'
+        if (isAnimating) return;
+        isAnimating = true;
+
+        // Remove any previous swap classes
+        leftSlot.classList.remove('swap-out-left', 'swap-out-right', 'swap-in-left', 'swap-in-right');
+        rightSlot.classList.remove('swap-out-left', 'swap-out-right', 'swap-in-left', 'swap-in-right');
+
+        // Determine which slot moves out and which moves in
+        // For 'next': left card moves out to the left, right card moves out to the right,
+        // then we update the content and they come back in from the opposite sides?
+        // Actually, for a page-flip effect:
+        // - On next: left card slides out to the left; right card slides out to the right.
+        //   Then after a short delay, we update the cards to the new pair,
+        //   and bring them back in from the right (for left slot) and left (for right slot).
+        // - On prev: left card slides out to the right; right card slides out to the left.
+        //   Then update and bring them back in from the left (for left slot) and right (for right slot).
+        // We'll use CSS classes to move them out.
+
+        // Step 1: Move out
+        if (direction === 'next') {
+          leftSlot.classList.add('swap-out-left');
+          rightSlot.classList.add('swap-out-right');
+        } else {
+          // prev: move out to opposite sides
+          leftSlot.classList.add('swap-out-right');
+          rightSlot.classList.add('swap-out-left');
+        }
+
+        // Step 2: After 280ms (half of transition), update content and bring in
+        setTimeout(() => {
+          // Update the currentStartIndex
+          if (direction === 'next') {
+            currentStartIndex = (currentStartIndex + 1) % TOTAL;
+          } else {
+            currentStartIndex = (currentStartIndex - 1 + TOTAL) % TOTAL;
+          }
+
+          // Render new pair
+          renderPair();
+
+          // Remove swap-out classes
+          leftSlot.classList.remove('swap-out-left', 'swap-out-right');
+          rightSlot.classList.remove('swap-out-left', 'swap-out-right');
+
+          // Add swap-in classes to bring them back
+          // For 'next': left comes from right, right comes from left
+          // For 'prev': left comes from left, right comes from right
+          if (direction === 'next') {
+            leftSlot.classList.add('swap-in-right');   // start from right side
+            rightSlot.classList.add('swap-in-left');   // start from left side
+          } else {
+            leftSlot.classList.add('swap-in-left');    // start from left side
+            rightSlot.classList.add('swap-in-right');  // start from right side
+          }
+
+          // Force reflow to ensure the class is applied
+          void leftSlot.offsetWidth;
+          void rightSlot.offsetWidth;
+
+          // Step 3: After another 280ms, remove swap-in classes and reset
+          setTimeout(() => {
+            leftSlot.classList.remove('swap-in-left', 'swap-in-right');
+            rightSlot.classList.remove('swap-in-left', 'swap-in-right');
+            isAnimating = false;
+          }, 300);
+        }, 280);
+      }
+
+      // ── Event listeners ─────────────────────────────────────────────
+      nextBtn.addEventListener('click', () => animateSwap('next'));
+      prevBtn.addEventListener('click', () => animateSwap('prev'));
+
+      // Keyboard support (optional)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          animateSwap('next');
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          animateSwap('prev');
+        }
+      });
+
+      // ── Initial render ──────────────────────────────────────────────
+      renderPair();
+    })();
   </script>
-  <!-- I'll restructure the HTML directly below with the extra cards included -->
-  <!-- Wait, I need to avoid duplicate. Let's rewrite the body content with proper extra cards. -->
-  <!-- But I already wrote the body. I'll replace the entire book-stage content using JS after load to include extra cards. 
-       That keeps the initial HTML clean and adds the extra cards dynamically. However, the extra cards are part of the design.
-       Better to just write the final HTML with extra cards included. I'll overwrite the body content. -->
 </body>
 </html>
