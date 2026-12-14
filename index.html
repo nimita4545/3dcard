@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Flower Album · 15 Photos · Straight Front View</title>
+  <title>3D Flower Album · 15 Photos</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -102,22 +102,6 @@
       pointer-events: none;
     }
 
-    /* Photo Number Badge */
-    .card-counter {
-      position: absolute;
-      top: 16px;
-      right: 20px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #8b7a5a;
-      background: rgba(255, 245, 220, 0.85);
-      padding: 5px 14px;
-      border-radius: 30px;
-      transform: translateZ(20px);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-      letter-spacing: 1px;
-    }
-
     /* Flower Icon (3D lifted) */
     .flower-icon {
       font-size: 8rem;
@@ -176,7 +160,7 @@
       justify-content: center;
       box-shadow: 0 12px 22px -6px rgba(0, 0, 0, 0.75),
                   inset 0 1px 4px rgba(255, 255, 220, 0.35);
-      transition: transform 0.22s ease, background 0.22s ease;
+      transition: transform 0.22s ease, background 0.22s ease, opacity 0.25s ease;
       z-index: 30;
       line-height: 1;
     }
@@ -198,7 +182,14 @@
       right: -20px;
     }
 
-    /* Bottom dots / quick indicator */
+    /* Hidden state for prev button on 1st image (and next on last if desired) */
+    .nav-btn.hidden-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) scale(0.6);
+    }
+
+    /* Bottom indicator */
     .bottom-bar {
       margin-top: 1.5rem;
       display: flex;
@@ -249,13 +240,12 @@
 <body>
 
   <div class="album-stage">
-    <!-- Left Arrow < -->
+    <!-- Left Arrow < (will hide on 1st photo) -->
     <button class="nav-btn prev" id="prevBtn" aria-label="Previous flower">‹</button>
 
     <!-- Single Straight 3D Card -->
     <div class="card-3d" id="card3d">
       <div class="card-face">
-        <div class="card-counter" id="cardCounter">1 / 15</div>
         <div class="flower-icon" id="flowerIcon">🌻</div>
         <div class="flower-name" id="flowerName">Sunflower</div>
         <div class="flower-sub" id="flowerSub">Helianthus annuus</div>
@@ -267,9 +257,7 @@
   </div>
 
   <div class="bottom-bar" id="bottomIndicator">
-    <span>‹</span>
     <span id="bottomText">1 / 15</span>
-    <span>›</span>
   </div>
 
   <script>
@@ -300,41 +288,54 @@
       const flowerIcon  = document.getElementById('flowerIcon');
       const flowerName  = document.getElementById('flowerName');
       const flowerSub   = document.getElementById('flowerSub');
-      const cardCounter = document.getElementById('cardCounter');
       const bottomText  = document.getElementById('bottomText');
+      const prevBtn     = document.getElementById('prevBtn');
+      const nextBtn     = document.getElementById('nextBtn');
 
       function renderCard(idx) {
         const data = flowers[idx];
-        flowerIcon.textContent  = data.icon;
-        flowerName.textContent  = data.name;
-        flowerSub.textContent   = data.sub;
-        cardCounter.textContent = `${idx + 1} / ${TOTAL}`;
-        bottomText.textContent  = `${idx + 1} / ${TOTAL}`;
+        flowerIcon.textContent = data.icon;
+        flowerName.textContent = data.name;
+        flowerSub.textContent  = data.sub;
+        bottomText.textContent = `${idx + 1} / ${TOTAL}`;
+
+        // Hide prev arrow on the 1st image (index 0)
+        if (idx === 0) {
+          prevBtn.classList.add('hidden-btn');
+        } else {
+          prevBtn.classList.remove('hidden-btn');
+        }
+
+        // Also hide next arrow on the last image (optional – keeping consistent with album feel)
+        if (idx === TOTAL - 1) {
+          nextBtn.classList.add('hidden-btn');
+        } else {
+          nextBtn.classList.remove('hidden-btn');
+        }
       }
 
       function changeCard(step) {
         if (isAnimating) return;
+
+        // Prevent going before 1st or after last (since arrows are hidden anyway)
+        if (step < 0 && currentIndex === 0) return;
+        if (step > 0 && currentIndex === TOTAL - 1) return;
+
         isAnimating = true;
 
-        // step > 0 (next) -> card flips out to the right (rotateY -95deg)
-        // step < 0 (prev) -> card flips out to the left  (rotateY +95deg)
         const outClass = step > 0 ? 'flip-out-right' : 'flip-out-left';
         card3d.classList.add(outClass);
 
-        // Halfway through the flip, swap the photo & flip back in
         setTimeout(() => {
           currentIndex = (currentIndex + step + TOTAL) % TOTAL;
           renderCard(currentIndex);
 
-          // Swap to opposite side start before coming back to 0deg
           card3d.classList.remove(outClass);
           const inStartClass = step > 0 ? 'flip-out-left' : 'flip-out-right';
           card3d.classList.add(inStartClass);
 
-          // Force reflow so the browser registers the new starting angle
           void card3d.offsetWidth;
 
-          // Rotate smoothly back to straight 0deg front view
           requestAnimationFrame(() => {
             card3d.classList.remove(inStartClass);
 
@@ -345,10 +346,9 @@
         }, 260);
       }
 
-      document.getElementById('nextBtn').addEventListener('click', () => changeCard(1));
-      document.getElementById('prevBtn').addEventListener('click', () => changeCard(-1));
+      nextBtn.addEventListener('click', () => changeCard(1));
+      prevBtn.addEventListener('click', () => changeCard(-1));
 
-      // Keyboard arrow support
       window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); changeCard(1); }
         if (e.key === 'ArrowLeft')  { e.preventDefault(); changeCard(-1); }
