@@ -3,342 +3,273 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Flower Album · 15 Cards · Left & Right Pages</title>
+  <title>3D Flower Album · 15 Photos · Straight Front View</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: radial-gradient(circle at 50% 30%, #1f301f, #091109);
+      background: radial-gradient(circle at 50% 35%, #1f301f, #091109);
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
       padding: 1.5rem;
-      overflow-x: hidden;
+      overflow: hidden;
+      user-select: none;
     }
 
-    /* 3D Album Wrapper */
-    .album-scene {
-      perspective: 2000px;
-      perspective-origin: 50% 45%;
+    /* 3D Perspective Stage */
+    .album-stage {
+      position: relative;
       width: 100%;
-      max-width: 1100px;
+      max-width: 520px;
+      height: 500px;
+      perspective: 1600px;
+      perspective-origin: 50% 50%;
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 2.5rem;
-      transform-style: preserve-3d;
     }
 
-    /* ── Each Page Card (Left & Right) ── */
-    .page-card {
+    /* SINGLE 3D CARD – STRAIGHT FRONT */
+    .card-3d {
       position: relative;
-      width: 320px;
-      height: 440px;
-      background: #fef9e7;
-      border-radius: 28px;
-      box-shadow:
-        0 25px 45px -10px rgba(0, 0, 0, 0.85),
-        0 0 0 2px rgba(255, 240, 200, 0.6),
-        inset 0 2px 12px rgba(255, 255, 255, 0.8);
+      width: 330px;
+      height: 430px;
       transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s;
-      padding: 1.5rem;
+      transform: rotateY(0deg) rotateX(0deg) translateZ(0);
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
+                  opacity 0.4s ease;
+      will-change: transform, opacity;
+    }
+
+    /* Flip-out states when pressing < or > */
+    .card-3d.flip-out-right {
+      transform: rotateY(-95deg) translateZ(-60px);
+      opacity: 0;
+    }
+
+    .card-3d.flip-out-left {
+      transform: rotateY(95deg) translateZ(-60px);
+      opacity: 0;
+    }
+
+    /* Card face with 3D thickness / depth */
+    .card-face {
+      width: 100%;
+      height: 100%;
+      background: #fef9e7;
+      border-radius: 26px;
+      box-shadow:
+        0 28px 45px -12px rgba(0, 0, 0, 0.85),
+        0 0 0 2px rgba(255, 240, 200, 0.65),
+        inset 0 2px 12px rgba(255, 255, 255, 0.85);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      position: relative;
       overflow: hidden;
+      backface-visibility: hidden;
     }
 
-    /* Left Page 3D angle */
-    .page-card.left {
-      transform: rotateY(14deg) rotateX(3deg) translateZ(20px);
-    }
-    .page-card.left:hover {
-      transform: rotateY(8deg) rotateX(2deg) translateZ(35px);
-    }
-
-    /* Right Page 3D angle */
-    .page-card.right {
-      transform: rotateY(-14deg) rotateX(3deg) translateZ(20px);
-    }
-    .page-card.right:hover {
-      transform: rotateY(-8deg) rotateX(2deg) translateZ(35px);
-    }
-
-    /* Paper glow overlay */
-    .page-card::before {
+    /* Soft light overlay */
+    .card-face::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 30% 20%, rgba(255, 245, 200, 0.45), transparent 70%);
-      border-radius: 28px;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 245, 200, 0.5), transparent 70%);
+      border-radius: 26px;
       pointer-events: none;
     }
 
-    /* Ground shadow */
-    .page-card::after {
+    /* 3D Floor Shadow beneath the card */
+    .card-3d::after {
       content: "";
       position: absolute;
-      bottom: -24px;
-      left: 10%;
-      width: 80%;
-      height: 26px;
-      background: rgba(0, 0, 0, 0.55);
-      filter: blur(18px);
+      bottom: -26px;
+      left: 12%;
+      width: 76%;
+      height: 28px;
+      background: rgba(0, 0, 0, 0.6);
+      filter: blur(20px);
       border-radius: 50%;
-      transform: translateZ(-25px) rotateX(90deg) translateY(32px);
-      opacity: 0.55;
+      transform: translateZ(-30px) rotateX(90deg) translateY(36px);
+      opacity: 0.6;
       pointer-events: none;
     }
 
-    /* ── Card Header / Index ── */
-    .card-index {
-      align-self: flex-end;
-      font-size: 0.9rem;
+    /* Photo Number Badge */
+    .card-counter {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #8b7a5a;
-      background: rgba(255, 245, 220, 0.8);
+      background: rgba(255, 245, 220, 0.85);
       padding: 5px 14px;
       border-radius: 30px;
-      transform: translateZ(25px);
+      transform: translateZ(20px);
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      letter-spacing: 1px;
     }
 
-    /* ── Flower Visual ── */
-    .flower-display {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transform: translateZ(30px);
-      transition: transform 0.4s ease, opacity 0.3s ease;
-      flex: 1;
-    }
-
-    /* Slide animation when changing photo */
-    .flower-display.slide-left {
-      transform: translateZ(30px) translateX(-60px);
-      opacity: 0;
-    }
-    .flower-display.slide-right {
-      transform: translateZ(30px) translateX(60px);
-      opacity: 0;
-    }
-
+    /* Flower Icon (3D lifted) */
     .flower-icon {
-      font-size: 6.8rem;
+      font-size: 8rem;
       line-height: 1;
-      filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.25));
-      margin-bottom: 0.6rem;
+      transform: translateZ(45px);
+      filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.28));
+      transition: transform 0.35s ease;
+      margin-bottom: 0.8rem;
+      text-shadow: 0 6px 18px rgba(0,0,0,0.15);
     }
 
+    .card-3d:hover .flower-icon {
+      transform: translateZ(60px) scale(1.04);
+    }
+
+    /* Flower Name */
     .flower-name {
-      font-size: 1.8rem;
+      font-size: 2.1rem;
       font-weight: 700;
       color: #2d3e2d;
       text-align: center;
-      text-shadow: 0 2px 6px rgba(255, 255, 200, 0.9);
+      transform: translateZ(28px);
+      text-shadow: 0 2px 8px rgba(255, 255, 200, 0.95);
+      letter-spacing: 0.5px;
     }
 
+    /* Subtitle / Botanical name */
     .flower-sub {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: #5a6e5a;
       font-style: italic;
-      margin-top: 8px;
+      margin-top: 12px;
       border-top: 1px solid rgba(100, 120, 90, 0.35);
-      padding-top: 8px;
-      width: 85%;
+      padding-top: 10px;
+      width: 78%;
       text-align: center;
+      transform: translateZ(18px);
     }
 
-    /* ── Embedded < and > Arrow Buttons inside Cards ── */
-    .nav-arrow {
+    /* ── Left & Right < > Arrow Buttons ── */
+    .nav-btn {
       position: absolute;
       top: 50%;
-      transform: translateY(-50%) translateZ(35px);
-      width: 44px;
-      height: 44px;
+      transform: translateY(-50%) translateZ(30px);
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      border: 1px solid rgba(180, 160, 110, 0.5);
-      background: rgba(46, 63, 46, 0.88);
+      border: 1.5px solid rgba(220, 200, 140, 0.55);
+      background: rgba(46, 63, 46, 0.92);
       color: #f3e9ce;
-      font-size: 1.4rem;
+      font-size: 1.9rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s, background 0.2s;
-      z-index: 20;
-    }
-
-    .nav-arrow:hover {
-      background: #3f543f;
-      transform: translateY(-50%) translateZ(45px) scale(1.1);
-    }
-    .nav-arrow:active {
-      transform: translateY(-50%) scale(0.95);
-    }
-
-    /* Left & Right arrow positions inside each card (matches sketch) */
-    .nav-arrow.prev {
-      left: 14px;
-    }
-    .nav-arrow.next {
-      right: 14px;
-    }
-
-    /* ── Center Mini Preview Box (Between Left & Right) ── */
-    .center-preview {
-      position: relative;
-      width: 170px;
-      height: 190px;
-      background: #fef9e7;
-      border-radius: 20px;
-      box-shadow:
-        0 18px 30px -8px rgba(0, 0, 0, 0.75),
-        0 0 0 2px rgba(255, 240, 200, 0.55);
-      transform: translateZ(0px) rotateY(0deg) scale(0.95);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 0.8rem;
-      transition: transform 0.4s;
-    }
-
-    .center-preview:hover {
-      transform: translateZ(15px) scale(1);
-    }
-
-    .preview-icon {
-      font-size: 3.2rem;
+      box-shadow: 0 12px 22px -6px rgba(0, 0, 0, 0.75),
+                  inset 0 1px 4px rgba(255, 255, 220, 0.35);
+      transition: transform 0.22s ease, background 0.22s ease;
+      z-index: 30;
       line-height: 1;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.2));
     }
 
-    .preview-name {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #2d3e2d;
-      margin-top: 6px;
-      text-align: center;
+    .nav-btn:hover {
+      background: #3f543f;
+      transform: translateY(-50%) translateZ(45px) scale(1.08);
     }
 
-    /* Vertical ^ and v buttons beside the center preview (as drawn) */
-    .vertical-nav {
-      position: absolute;
-      left: -46px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .nav-btn:active {
+      transform: translateY(-50%) scale(0.94);
     }
 
-    .v-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(180, 160, 110, 0.5);
-      background: rgba(46, 63, 46, 0.88);
-      color: #f3e9ce;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
+    .nav-btn.prev {
+      left: -20px;
+    }
+
+    .nav-btn.next {
+      right: -20px;
+    }
+
+    /* Bottom dots / quick indicator */
+    .bottom-bar {
+      margin-top: 1.5rem;
       display: flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 5px 10px rgba(0,0,0,0.4);
-      transition: all 0.2s;
+      gap: 1rem;
+      color: #dacba4;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.5rem 1.6rem;
+      border-radius: 40px;
+      border: 1px solid rgba(200, 180, 120, 0.3);
+      backdrop-filter: blur(4px);
     }
 
-    .v-btn:hover {
-      background: #3f543f;
-      transform: scale(1.1);
+    /* Responsive */
+    @media (max-width: 600px) {
+      .album-stage {
+        height: 400px;
+        max-width: 360px;
+      }
+      .card-3d {
+        width: 240px;
+        height: 330px;
+      }
+      .flower-icon { font-size: 5.5rem; }
+      .flower-name { font-size: 1.5rem; }
+      .flower-sub  { font-size: 0.8rem; }
+      .nav-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 1.5rem;
+      }
+      .nav-btn.prev { left: -10px; }
+      .nav-btn.next { right: -10px; }
     }
 
-    /* ── Responsive ── */
-    @media (max-width: 900px) {
-      .album-scene { gap: 1.2rem; }
-      .page-card { width: 250px; height: 360px; }
-      .flower-icon { font-size: 5rem; }
-      .flower-name { font-size: 1.4rem; }
-      .center-preview { width: 130px; height: 150px; }
-      .preview-icon { font-size: 2.4rem; }
-      .vertical-nav { left: -40px; }
-    }
-
-    @media (max-width: 680px) {
-      .album-scene {
-        flex-wrap: wrap;
-        gap: 1.5rem;
+    @media (max-width: 400px) {
+      .card-3d {
+        width: 210px;
+        height: 290px;
       }
-      .center-preview {
-        order: -1;
-        width: 140px;
-        height: 110px;
-        flex-direction: row;
-        gap: 8px;
-      }
-      .vertical-nav {
-        position: static;
-        flex-direction: row;
-        transform: none;
-      }
-      .page-card { width: 220px; height: 310px; }
-      .flower-icon { font-size: 4rem; }
-      .flower-name { font-size: 1.2rem; }
-      .nav-arrow { width: 36px; height: 36px; font-size: 1.1rem; }
+      .flower-icon { font-size: 4.5rem; }
+      .flower-name { font-size: 1.25rem; }
     }
   </style>
 </head>
 <body>
 
-  <div class="album-scene">
+  <div class="album-stage">
+    <!-- Left Arrow < -->
+    <button class="nav-btn prev" id="prevBtn" aria-label="Previous flower">‹</button>
 
-    <!-- LEFT 3D CARD -->
-    <div class="page-card left">
-      <div class="card-index" id="leftIndex">1 / 15</div>
-
-      <button class="nav-arrow prev" id="leftPrev" aria-label="Previous flower">‹</button>
-      <button class="nav-arrow next" id="leftNext" aria-label="Next flower">›</button>
-
-      <div class="flower-display" id="leftDisplay">
-        <div class="flower-icon" id="leftIcon">🌻</div>
-        <div class="flower-name" id="leftName">Sunflower</div>
-        <div class="flower-sub" id="leftSub">Helianthus annuus</div>
+    <!-- Single Straight 3D Card -->
+    <div class="card-3d" id="card3d">
+      <div class="card-face">
+        <div class="card-counter" id="cardCounter">1 / 15</div>
+        <div class="flower-icon" id="flowerIcon">🌻</div>
+        <div class="flower-name" id="flowerName">Sunflower</div>
+        <div class="flower-sub" id="flowerSub">Helianthus annuus</div>
       </div>
     </div>
 
-    <!-- CENTER SMALL PREVIEW BOX WITH ^ / v (as in bottom sketch) -->
-    <div class="center-preview">
-      <div class="vertical-nav">
-        <button class="v-btn" id="upBtn" aria-label="Up">^</button>
-        <button class="v-btn" id="downBtn" aria-label="Down">v</button>
-      </div>
-      <div class="preview-icon" id="previewIcon">🌻</div>
-      <div class="preview-name" id="previewName">1 / 15</div>
-    </div>
+    <!-- Right Arrow > -->
+    <button class="nav-btn next" id="nextBtn" aria-label="Next flower">›</button>
+  </div>
 
-    <!-- RIGHT 3D CARD -->
-    <div class="page-card right">
-      <div class="card-index" id="rightIndex">2 / 15</div>
-
-      <button class="nav-arrow prev" id="rightPrev" aria-label="Previous flower">‹</button>
-      <button class="nav-arrow next" id="rightNext" aria-label="Next flower">›</button>
-
-      <div class="flower-display" id="rightDisplay">
-        <div class="flower-icon" id="rightIcon">🌹</div>
-        <div class="flower-name" id="rightName">Rose</div>
-        <div class="flower-sub" id="rightSub">Rosa rubiginosa</div>
-      </div>
-    </div>
-
+  <div class="bottom-bar" id="bottomIndicator">
+    <span>‹</span>
+    <span id="bottomText">1 / 15</span>
+    <span>›</span>
   </div>
 
   <script>
@@ -362,71 +293,69 @@
       ];
 
       const TOTAL = flowers.length;
+      let currentIndex = 0;
+      let isAnimating = false;
 
-      // Two independent card states (left & right)
-      let leftIdx = 0;
-      let rightIdx = 1;
+      const card3d      = document.getElementById('card3d');
+      const flowerIcon  = document.getElementById('flowerIcon');
+      const flowerName  = document.getElementById('flowerName');
+      const flowerSub   = document.getElementById('flowerSub');
+      const cardCounter = document.getElementById('cardCounter');
+      const bottomText  = document.getElementById('bottomText');
 
-      const leftDisplay  = document.getElementById('leftDisplay');
-      const rightDisplay = document.getElementById('rightDisplay');
-
-      function renderCard(side, idx) {
-        const data = flowers[(idx + TOTAL) % TOTAL];
-        document.getElementById(side + 'Icon').textContent = data.icon;
-        document.getElementById(side + 'Name').textContent = data.name;
-        document.getElementById(side + 'Sub').textContent  = data.sub;
-        document.getElementById(side + 'Index').textContent = `${((idx + TOTAL) % TOTAL) + 1} / ${TOTAL}`;
+      function renderCard(idx) {
+        const data = flowers[idx];
+        flowerIcon.textContent  = data.icon;
+        flowerName.textContent  = data.name;
+        flowerSub.textContent   = data.sub;
+        cardCounter.textContent = `${idx + 1} / ${TOTAL}`;
+        bottomText.textContent  = `${idx + 1} / ${TOTAL}`;
       }
 
-      function updatePreview() {
-        const data = flowers[(leftIdx + TOTAL) % TOTAL];
-        document.getElementById('previewIcon').textContent = data.icon;
-        document.getElementById('previewName').textContent = `${((leftIdx + TOTAL) % TOTAL) + 1} / ${TOTAL}`;
-      }
+      function changeCard(step) {
+        if (isAnimating) return;
+        isAnimating = true;
 
-      // Change a specific side (left or right) with slide direction
-      function changeSide(side, step) {
-        const display = side === 'left' ? leftDisplay : rightDisplay;
+        // step > 0 (next) -> card flips out to the right (rotateY -95deg)
+        // step < 0 (prev) -> card flips out to the left  (rotateY +95deg)
+        const outClass = step > 0 ? 'flip-out-right' : 'flip-out-left';
+        card3d.classList.add(outClass);
 
-        // Slide out in direction of step
-        display.classList.add(step > 0 ? 'slide-left' : 'slide-right');
-
+        // Halfway through the flip, swap the photo & flip back in
         setTimeout(() => {
-          if (side === 'left') {
-            leftIdx = (leftIdx + step + TOTAL) % TOTAL;
-            renderCard('left', leftIdx);
-            // Keep right card synced or independent? Let's keep independent per sketch arrows
-          } else {
-            rightIdx = (rightIdx + step + TOTAL) % TOTAL;
-            renderCard('right', rightIdx);
-          }
+          currentIndex = (currentIndex + step + TOTAL) % TOTAL;
+          renderCard(currentIndex);
 
-          // Slide back in from opposite side
-          display.classList.remove('slide-left', 'slide-right');
-          display.classList.add(step > 0 ? 'slide-right' : 'slide-left');
+          // Swap to opposite side start before coming back to 0deg
+          card3d.classList.remove(outClass);
+          const inStartClass = step > 0 ? 'flip-out-left' : 'flip-out-right';
+          card3d.classList.add(inStartClass);
 
+          // Force reflow so the browser registers the new starting angle
+          void card3d.offsetWidth;
+
+          // Rotate smoothly back to straight 0deg front view
           requestAnimationFrame(() => {
-            display.classList.remove('slide-right', 'slide-left');
-          });
+            card3d.classList.remove(inStartClass);
 
-          updatePreview();
-        }, 220);
+            setTimeout(() => {
+              isAnimating = false;
+            }, 560);
+          });
+        }, 260);
       }
 
-      // Button Bindings
-      document.getElementById('leftPrev').addEventListener('click', () => changeSide('left', -1));
-      document.getElementById('leftNext').addEventListener('click', () => changeSide('left', 1));
-      document.getElementById('rightPrev').addEventListener('click', () => changeSide('right', -1));
-      document.getElementById('rightNext').addEventListener('click', () => changeSide('right', 1));
+      document.getElementById('nextBtn').addEventListener('click', () => changeCard(1));
+      document.getElementById('prevBtn').addEventListener('click', () => changeCard(-1));
 
-      // Center preview ^ / v controls
-      document.getElementById('upBtn').addEventListener('click', () => changeSide('left', -1));
-      document.getElementById('downBtn').addEventListener('click', () => changeSide('left', 1));
+      // Keyboard arrow support
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); changeCard(1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); changeCard(-1); }
+      });
 
       // Initial render
-      renderCard('left', leftIdx);
-      renderCard('right', rightIdx);
-      updatePreview();
+      renderCard(currentIndex);
     })();
   </script>
 </body>
